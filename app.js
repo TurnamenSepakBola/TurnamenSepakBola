@@ -326,7 +326,65 @@ function action(a,id){
 function matchFormHtml(){const e=event();return `<div class="panel inline-editor"><div class="panel-head"><h3>Tambah pertandingan manual</h3><button class="btn btn-light" data-act="close-match-form">Tutup</button></div><form id="matchForm" class="form-grid"><label>Kategori *<select name="category" required>${categoryOptions(e.categories[0]?.id||"",false)}</select></label><label>Babak<input name="stage" required value="Penyisihan"></label><label>Tim kandang *<select name="home" required>${e.teams.map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(categoryName(t.category_id))}</option>`).join("")}</select></label><label>Tim tandang *<select name="away" required>${e.teams.map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(categoryName(t.category_id))}</option>`).join("")}</select></label><label>Tanggal<input name="date" type="date" value="${e.date||""}"></label><label>Jam<input name="time" type="time" value="08:00"></label><label>Lapangan<input name="field" value="Lapangan A"></label><div class="button-row form-span"><button class="btn btn-primary" type="submit">Simpan pertandingan</button></div></form></div>`;}
 function saveEventForm(ev){ev.preventDefault();const f=new FormData(ev.currentTarget),name=String(f.get("name")||"").trim();if(!name)return;const slug=name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const item={id:uid(),name,slug,date:f.get("date")||"",venue:String(f.get("venue")||""),is_public:true,format:f.get("format")||"group_knockout",field_count:2,start_time:"07:30",match_minutes:30,break_minutes:0,categories:[],teams:[],matches:[],groups:[]};state.events.push(item);state.activeEventId=item.id;save();go("settings");toast("Turnamen baru dibuat.");}
 function saveMatchForm(ev){ev.preventDefault();const f=new FormData(ev.currentTarget),catId=f.get("category"),home=event().teams.find(t=>t.id===f.get("home")),away=event().teams.find(t=>t.id===f.get("away"));if(!home||!away||home.id===away.id){toast("Pilih dua tim yang berbeda.");return;}if(home.category_id!==catId||away.category_id!==catId){toast("Kedua tim harus berasal dari kategori yang sama.");return;}event().matches.push({id:uid(),category_id:catId,home_team_id:home.id,away_team_id:away.id,date:f.get("date")||event().date,time:f.get("time")||"08:00",field:f.get("field")||"Lapangan A",stage:f.get("stage")||"Penyisihan",group_name:home.group_name||"",status:"scheduled",home_score:null,away_score:null});save();render();toast("Pertandingan ditambahkan.");}
-function saveScoreForm(ev){ev.preventDefault();const f=new FormData(ev.currentTarget),m=event().matches.find(x=>x.id===f.get("id"));if(!m)return;const home=Number(f.get("home")),away=Number(f.get("away"));if(!Number.isInteger(home)||!Number.isInteger(away)||home<0||away<0){toast("Skor harus berupa bilangan bulat nol atau lebih.");return;}if(!m.home_team_id||!m.away_team_id){toast("Pertandingan belum memiliki dua tim yang lolos.");return;}if(m.bracket_round!==undefined&&f.get("status")==="finished"&&home===away){toast("Pertandingan sistem gugur tidak boleh berakhir seri. Tentukan pemenang melalui adu penalti.");return;}m.home_score=home;m.away_score=away;m.status=f.get("status");if(m.bracket_round!==undefined&&m.status==="finished"){m.winner_team_id=home>away?m.home_team_id:m.away_team_id;propagateBracketWinner(event(),m);}save();render();toast("Hasil pertandingan disimpan dan babak berikutnya diperbarui bila tersedia.");}
+function saveScoreForm(ev){
+ ev.preventDefault();
+ const f=new FormData(ev.currentTarget),e=event(),m=e.matches.find(x=>x.id===f.get("id"));
+ if(!m)return;
+ const home=Number(f.get("home")),away=Number(f.get("away")),nextStatus=f.get("status");
+ if(!Number.isInteger(home)||!Number.isInteger(away)||home<0||away<0){toast("Skor harus berupa bilangan bulat nol atau lebih.");return;}
+ if(!m.home_team_id||!m.away_team_id){toast("Pertandingan belum memiliki dua tim yang lolos.");return;}
+ if(m.bracket_round!==undefined&&nextStatus==="finished"&&home===away){toast("Pertandingan sistem gugur tidak boleh berakhir seri. Tentukan pemenang melalui adu penalti.");return;}
+ m.home_score=home;m.away_score=away;m.status=nextStatus;
+ if(m.bracket_round!==undefined&&m.status==="finished"){
+  m.winner_team_id=home>away?m.home_team_id:m.away_team_id;
+  propagateBracketWinner(e,m);
+ }else if(m.bracket_round!==undefined&&m.status!=="finished"){
+  delete m.winner_team_id;
+ }
+ const made=createGroupKnockoutSemifinals(e,m.category_id);
+ save();render();
+ toast(made?"Hasil tersimpan. Babak penyisihan lengkap; jadwal semifinal dan final berhasil dibuat.":"Hasil pertandingan disimpan dan babak berikutnya diperbarui bila tersedia.");
+}
+function createGroupKnockoutSemifinals(e,categoryId){
+ const category=e.categories.find(c=>c.id===categoryId),format=category?.format||e.format;
+ if(format!=="group_knockout")return false;
+ if(e.matches.some(m=>m.category_id===categoryId&&m.stage==="Semifinal"))return false;
+ const groups=[...new Set(e.teams.filter(t=>t.category_id===categoryId).map(t=>String(t.group_name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(groups.length<2)return false;
+ const pool=e.matches.filter(m=>m.category_id===categoryId&&m.stage==="Penyisihan");
+ if(!pool.length||pool.some(m=>m.status!=="finished"))return false;
+ let qualified=[];
+ if(groups.length===2){
+  const a=standingsFor(categoryId,groups[0]),b=standingsFor(categoryId,groups[1]);
+  if(a.length<2||b.length<2)return false;
+  qualified=[a[0],b[1],b[0],a[1]];
+ }else if(groups.length===4){
+  const winners=groups.map(g=>standingsFor(categoryId,g)[0]).filter(Boolean);
+  if(winners.length!==4)return false;
+  qualified=[winners[0],winners[3],winners[1],winners[2]];
+ }else{
+  const all=groups.flatMap(g=>standingsFor(categoryId,g).slice(0,1));
+  all.sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||a.name.localeCompare(b.name));
+  if(all.length<4)return false;
+  qualified=all.slice(0,4);
+ }
+ const ids=[uid(),uid()],finalId=uid();
+ const semi1={id:ids[0],category_id:categoryId,home_team_id:qualified[0].id,away_team_id:qualified[1].id,date:"",time:"",field:"Lapangan A",stage:"Semifinal",group_name:"",status:"scheduled",home_score:null,away_score:null,bracket_round:1,bracket_index:0};
+ const semi2={id:ids[1],category_id:categoryId,home_team_id:qualified[2].id,away_team_id:qualified[3].id,date:"",time:"",field:"Lapangan B",stage:"Semifinal",group_name:"",status:"scheduled",home_score:null,away_score:null,bracket_round:1,bracket_index:1};
+ const final={id:finalId,category_id:categoryId,home_team_id:null,away_team_id:null,date:"",time:"",field:"Lapangan A",stage:"Final",group_name:"",status:"pending",home_score:null,away_score:null,bracket_round:2,bracket_index:0,home_from_match_id:ids[0],away_from_match_id:ids[1]};
+ e.matches.push(semi1,semi2,final);
+ scheduleAfterGroupStage(e,[semi1,semi2]);
+ return true;
+}
+function scheduleAfterGroupStage(e,matches){
+ const prior=e.matches.filter(m=>m.category_id===matches[0].category_id&&m.stage==="Penyisihan"&&m.date&&m.time).sort((a,b)=>(a.date+" "+a.time).localeCompare(b.date+" "+b.time)).pop();
+ const duration=Math.max(5,Number(e.match_minutes)||30),gap=Math.max(0,Number(e.break_minutes)||0);
+ let base=prior?new Date(prior.date+"T"+prior.time+":00"):new Date();
+ base.setMinutes(base.getMinutes()+duration+gap);
+ const date=base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0")+"-"+String(base.getDate()).padStart(2,"0");
+ const time=String(base.getHours()).padStart(2,"0")+":"+String(base.getMinutes()).padStart(2,"0");
+ matches.forEach((m,i)=>{m.date=date;m.time=time;m.field="Lapangan "+String.fromCharCode(65+i);});
+}
 function generateSchedule(){
  const e=event(),catId=$("#scheduleCategory")?.value||selectedCategory(),c=e.categories.find(x=>x.id===catId);
  if(!c){toast("Buat kategori terlebih dahulu.");return;}
