@@ -81,3 +81,18 @@ table{width:100%;min-width:600px}
 .public-event-switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:11px;color:#d8e5dd}
 .public-event-switch select{min-width:180px}
 @media(max-width:520px){.admin-login-card{padding:23px}.public-event-switch{align-items:flex-start;flex-direction:column}}
+
+/* Payment administration */
+.payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.payment-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line,#e3eae5);border-radius:14px;background:#f7faf8;color:#53645b}
+.payment-stat b{font-size:22px;color:#17251e}
+.payment-stat.paid{background:#eff8f0;border-color:#d9eddd}
+.payment-stat.paid b{color:#16713b}
+.payment-stat.unpaid{background:#fff8ec;border-color:#f4e5c9}
+.payment-stat.unpaid b{color:#a56308}
+.paid-pill{background:#e7f6eb!important;color:#16713b!important}
+.team-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn-paid{background:#e5f5e9;color:#176b37;border:1px solid #c5e8ce}
+.btn-unpaid{background:#fff5e7;color:#995d08;border:1px solid #f2dfbd}
+.payment-date{display:block;color:#718078;font-size:11px;margin-top:4px}
+@media(max-width:760px){.payment-summary{grid-template-columns:1fr}.team-actions{min-width:180px}.table-wrap{overflow-x:auto}}
