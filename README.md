@@ -83,3 +83,8 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - Tidak menggunakan popup/modal untuk input data tim.
 - Tombol Edit mengisi formulir pada halaman yang sama.
 - Tombol Formulir tim baru mengarahkan panitia ke formulir.
+
+## Perbaikan v3.3 — Semua input kategori di halaman
+- Tambah dan edit kategori menggunakan formulir inline pada halaman Kategori Peserta.
+- Nama kategori, keterangan usia/kelas, batas jumlah tim, dan format kompetisi diisi dalam satu formulir.
+- Tidak ada prompt browser untuk tambah/edit kategori.

@@ -13,3 +13,7 @@
 .team-form-actions{margin-top:16px}
 .team-form .form-note{margin-top:12px}
 @media(max-width:650px){.team-form .form-grid{grid-template-columns:1fr}}
+
+/* Category form shares the inline page layout */
+#categoryFormPanel{scroll-margin-top:92px}
+#categoryForm .form-grid small{display:block;margin-top:5px;font-size:10px}
