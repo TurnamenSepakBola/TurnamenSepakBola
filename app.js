@@ -66,9 +66,6 @@ function init(){
   return;
  }
  load();$("#todayLabel").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"short",year:"numeric"}).format(new Date());$("#year").textContent=new Date().getFullYear();
- $("#closeTeamDialog").onclick=()=>$("#teamDialog").close();
- $("#cancelTeamDialog").onclick=()=>$("#teamDialog").close();
- $("#teamForm").onsubmit=saveTeamForm;
  if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){
   state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   state.client.auth.getSession().then(async({data})=>{
@@ -93,7 +90,25 @@ function dashboardPage(){const e=event();if(!e)return tournamentsPage();const ms
 function formatLabel(f){return ({group_knockout:"Grup + Gugur",round_robin:"Setengah Kompetisi",knockout:"Sistem Gugur"})[f]||"Pilih format"}
 function tournamentsPage(){return `${pageHead("Daftar Turnamen","Satu akun dapat mengelola banyak event dan setiap event memiliki kategori serta data terpisah.",'<button class="btn btn-primary" data-act="create-event">＋ Buat turnamen</button>')}<div class="group-grid">${state.events.map(e=>`<div class="panel"><div class="panel-head"><span class="pill">${e.is_public?"Publik":"Privat"}</span><span class="muted">${fmtDate(e.date)}</span></div><h3 style="font:800 16px Manrope">${esc(e.name)}</h3><p class="muted">${esc(e.venue||"Lokasi belum diatur")}</p><p class="muted">${e.categories.length} kategori · ${e.teams.length} tim · ${e.matches.length} pertandingan</p><div class="button-row"><button class="btn ${e.id===state.activeEventId?"btn-primary":"btn-light"}" data-act="activate-event" data-id="${e.id}">${e.id===state.activeEventId?"Turnamen aktif":"Kelola turnamen"}</button><button class="btn btn-light" data-act="public-link" data-id="${e.id}">Lihat publik</button></div></div>`).join("")||'<div class="empty">Belum ada turnamen.</div>'}</div>`}
 function categoriesPage(){const e=event();return `${pageHead("Kategori Peserta","Kategori dapat berupa kelompok usia, senior, putri, atau kelas kompetisi lainnya.",'<button class="btn btn-primary" data-act="add-category">＋ Tambah kategori</button>')}<div class="panel"><div class="table-wrap"><table><thead><tr><th>Kategori</th><th>Keterangan usia/kelas</th><th>Batas tim</th><th>Format kompetisi</th><th>Jumlah tim</th><th>Aksi</th></tr></thead><tbody>${e.categories.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.age_label||"-")}</td><td>${c.team_limit||"—"}</td><td>${formatLabel(c.format||e.format)}</td><td>${e.teams.filter(t=>t.category_id===c.id).length}</td><td><button class="btn btn-light" data-act="edit-category" data-id="${c.id}">Edit</button> <button class="btn btn-danger" data-act="delete-category" data-id="${c.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty">Tambahkan kategori terlebih dahulu.</td></tr>'}</tbody></table></div></div>`}
-function teamsPage(){const e=event();return `${pageHead("Data Tim","Pendaftaran peserta per kategori, informasi official, dan status administrasi.",'<button class="btn btn-primary" data-act="add-team">＋ Tambah tim</button>')}<div class="panel"><div class="filters"><input id="teamSearch" placeholder="Cari nama tim"><select id="teamCategory">${categoryOptions("",true)}</select></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Tim</th><th>Kategori</th><th>Grup</th><th>Manager / Official</th><th>Kontak</th><th>Biaya</th><th>Aksi</th></tr></thead><tbody id="teamRows">${teamRows(e.teams)}</tbody></table></div></div>`}
+function teamsPage(){const e=event();return `${pageHead("Data Tim","Pendaftaran peserta per kategori, informasi official, dan status administrasi.",'<button class="btn btn-primary" data-act="add-team">＋ Formulir tim baru</button>')}
+<div class="panel team-form-panel" id="teamFormPanel">
+ <div class="panel-head"><div><h3 id="teamFormTitle">Formulir Pendaftaran Tim</h3><small>Isi data tim langsung pada halaman ini, tanpa popup.</small></div><span class="pill">Formulir halaman</span></div>
+ <form id="teamForm" class="team-form">
+  <input type="hidden" id="teamEditId">
+  <div class="form-grid">
+   <label>Nama tim *<input id="teamName" required maxlength="100" placeholder="Contoh: Garuda Muda"></label>
+   <label>Kategori peserta *<select id="teamCategorySelect" required>${categoryOptions(e.categories[0]?.id||"",false)}</select></label>
+   <label>Manager / Official<input id="teamManager" maxlength="100" placeholder="Nama manager atau official"></label>
+   <label>Nomor kontak<input id="teamPhone" maxlength="40" placeholder="Nomor WhatsApp / telepon"></label>
+  </div>
+  <div class="form-note" id="teamCategoryNote">Pilih nama kategori. ID kategori akan dihubungkan otomatis oleh sistem.</div>
+  <div class="button-row team-form-actions">
+   <button class="btn btn-primary" type="submit" id="teamSaveButton">Simpan tim</button>
+   <button class="btn btn-light" type="button" id="teamCancelButton">Kosongkan formulir</button>
+  </div>
+ </form>
+</div>
+<div class="panel"><div class="panel-head"><h3>Daftar Tim Terdaftar</h3><small>${e.teams.length} tim</small></div><div class="filters"><input id="teamSearch" placeholder="Cari nama tim"><select id="teamCategory">${categoryOptions("",true)}</select></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Tim</th><th>Kategori</th><th>Grup</th><th>Manager / Official</th><th>Kontak</th><th>Biaya</th><th>Aksi</th></tr></thead><tbody id="teamRows">${teamRows(e.teams)}</tbody></table></div></div>`}
 function teamRows(arr){return arr.map((t,i)=>`<tr><td>${i+1}</td><td><b>${esc(t.name)}</b></td><td>${esc(categoryName(t.category_id))}</td><td>${esc(t.group_name||"Belum diundi")}</td><td>${esc(t.manager||"-")}</td><td>${esc(t.phone||"-")}</td><td><span class="pill ${t.paid?"":"orange"}">${t.paid?"Lunas":"Belum"}</span></td><td><button class="btn btn-light" data-act="edit-team" data-id="${t.id}">Edit</button> <button class="btn btn-danger" data-act="delete-team" data-id="${t.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="8" class="empty">Belum ada tim terdaftar.</td></tr>'}
 function groupsPage(){const e=event(),c=cat();return `${pageHead("Pembagian Grup","Pengundian dilakukan per kategori agar peserta dari kategori berbeda tidak tercampur.",'<button class="btn btn-primary" data-act="draw-groups">⚄ Undi kategori</button>')}<div class="panel"><div class="filters"><label class="muted">Pilih kategori</label>${categorySelect()}</div><div class="notice">Pilih kategori lalu jalankan undian. Jumlah grup dapat ditentukan panitia. Pastikan jumlah tim sudah final sebelum mengundi.</div><div class="group-grid">${(e.groups||[]).map(g=>{const members=e.teams.filter(t=>t.category_id===selectedCategory()&&t.group_name===g.name);return `<div class="group-card"><div class="group-title">GRUP ${esc(g.name)}</div>${members.map(t=>`<div class="group-team"><span>${esc(t.name)}</span><small>${esc(t.manager||"")}</small></div>`).join("")||'<div class="empty">Belum ada tim di grup ini</div>'}</div>`}).join("")||'<div class="empty">Belum ada grup.</div>'}</div></div><div class="panel"><div class="panel-head"><h3>Pengaturan undian</h3><small>${c?esc(c.name):"Pilih kategori"}</small></div><div class="inline-form"><label>Jumlah grup <input id="groupCount" type="number" min="1" max="16" value="${Math.max(1,Math.ceil(e.teams.filter(t=>t.category_id===selectedCategory()).length/4))}" style="width:90px"></label><button class="btn btn-light" data-act="make-groups">Buat struktur grup</button></div></div>`}
 function schedulePage(){const e=event();return `${pageHead("Jadwal & Hasil","Generator fixture, penjadwalan lapangan, input skor, dan status pertandingan.",'<button class="btn btn-primary" data-act="generate-schedule">⚡ Generate jadwal</button>')}<div class="panel"><div class="filters"><label class="muted">Kategori</label>${categorySelect("scheduleCategory","",true)}<select id="scheduleStage"><option value="">Semua babak</option><option>Penyisihan</option><option>Perempat Final</option><option>Semifinal</option><option>Perebutan Juara 3</option><option>Final</option><option>Setengah Kompetisi</option></select><select id="scheduleStatus"><option value="">Semua status</option><option value="scheduled">Terjadwal</option><option value="live">Live</option><option value="finished">Selesai</option></select><button class="btn btn-light" data-act="add-match">＋ Manual</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal / Jam</th><th>Kategori</th><th>Lapangan</th><th>Babak</th><th>Pertandingan</th><th>Skor</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="matchRows">${matchRows(e.matches)}</tbody></table></div></div>`}
@@ -105,26 +120,35 @@ function standingsHtml(filter){const e=event(),cats=filter?[e.categories.find(c=
 function reportsPage(){const e=event();const paid=e.teams.filter(t=>t.paid).length;return `${pageHead("Laporan Turnamen","Rekap administrasi peserta, pembayaran, dan hasil pertandingan.",'<button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>')}<div class="stats">${stat("Total peserta",e.teams.length,"Tim terdaftar","♧")}${stat("Sudah lunas",paid,"Tim","✓")}${stat("Belum lunas",e.teams.length-paid,"Tim","!")}${stat("Pertandingan selesai",e.matches.filter(m=>m.status==="finished").length,"Laporan hasil","⚽")}</div><div class="panel"><div class="panel-head"><h3>Rekap peserta per kategori</h3></div><div class="table-wrap"><table><thead><tr><th>Kategori</th><th>Jumlah tim</th><th>Lunas</th><th>Belum lunas</th></tr></thead><tbody>${e.categories.map(c=>{const ts=e.teams.filter(t=>t.category_id===c.id);return `<tr><td><b>${esc(c.name)}</b></td><td>${ts.length}</td><td>${ts.filter(t=>t.paid).length}</td><td>${ts.filter(t=>!t.paid).length}</td></tr>`}).join("")}</tbody></table></div></div><div class="panel"><div class="panel-head"><h3>Rekap hasil pertandingan</h3></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Babak</th><th>Pertandingan</th><th>Skor</th></tr></thead><tbody>${e.matches.filter(m=>m.status==="finished").map(m=>`<tr><td>${esc(m.date||"-")}</td><td>${esc(categoryName(m.category_id))}</td><td>${esc(m.stage)}</td><td>${esc(team(m.home_team_id))} vs ${esc(team(m.away_team_id))}</td><td><b>${m.home_score} - ${m.away_score}</b></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Belum ada hasil.</td></tr>'}</tbody></table></div></div>`}
 function settingsPage(){const e=event();return `${pageHead("Pengaturan Turnamen","Atur identitas, format default, lapangan, dan akses halaman publik.")}<div class="settings-grid"><div class="panel"><div class="panel-head"><h3>Identitas event</h3></div><label>Nama turnamen<input id="evName" value="${esc(e.name)}"></label><label>Tanggal<input id="evDate" type="date" value="${esc(e.date||"")}"></label><label>Lokasi / venue<input id="evVenue" value="${esc(e.venue||"")}"></label><label>Format default<select id="evFormat">${formatOptions(e.format)}</select></label><button class="btn btn-primary" data-act="save-settings">Simpan identitas</button></div><div class="panel"><div class="panel-head"><h3>Teknis pertandingan</h3></div><label>Jumlah lapangan<input id="evFields" type="number" min="1" value="${e.field_count||2}"></label><label>Jam mulai<input id="evStart" type="time" value="${e.start_time||"07:30"}"></label><label>Durasi pertandingan (menit)<input id="evMinutes" type="number" min="5" value="${e.match_minutes||30}"></label><label>Jeda antar slot (menit)<input id="evBreak" type="number" min="0" value="${e.break_minutes||0}"></label><button class="btn btn-light" data-act="save-settings">Simpan teknis</button></div></div><div class="panel"><div class="panel-head"><h3>Halaman publik</h3><span class="pill">${e.is_public?"Aktif":"Nonaktif"}</span></div><p class="muted">Halaman publik dapat menampilkan jadwal, skor, kategori, dan klasemen tanpa login. Jangan tampilkan nomor telepon pribadi atau dokumen pemain di halaman publik.</p><label><input id="evPublic" type="checkbox" ${e.is_public?"checked":""} style="width:auto"> Aktifkan halaman publik</label><label>Alamat publik / slug<input id="evSlug" value="${esc(e.slug)}"></label><div class="button-row"><button class="btn btn-primary" data-act="save-settings">Simpan publikasi</button><button class="btn btn-light" data-act="copy-public">Salin tautan publik</button></div><p class="muted" style="font-size:10px">Contoh URL: ${esc(location.origin+location.pathname)}?public=${esc(e.slug)}</p></div>`}
 function formatOptions(v){return [["group_knockout","Grup dilanjutkan gugur"],["round_robin","Setengah kompetisi"],["knockout","Sistem gugur langsung"]].map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${b}</option>`).join("")}
-function bindPage(){document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>action(b.dataset.act,b.dataset.id));["teamSearch","teamCategory"].forEach(id=>{const el=$("#"+id);if(el)el.oninput=filterTeams});["scheduleCategory","scheduleStage","scheduleStatus"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=filterMatches});const cf=$("#categoryFilter");if(cf)cf.onchange=()=>{categoryFilter=cf.value;render()};const sc=$("#standingCategory");if(sc)sc.onchange=()=>$("#standingContent").innerHTML=standingsHtml(sc.value);}
+function bindPage(){const teamForm=$("#teamForm");if(teamForm)teamForm.onsubmit=saveTeamForm;const teamCancel=$("#teamCancelButton");if(teamCancel)teamCancel.onclick=resetTeamForm;document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>action(b.dataset.act,b.dataset.id));["teamSearch","teamCategory"].forEach(id=>{const el=$("#"+id);if(el)el.oninput=filterTeams});["scheduleCategory","scheduleStage","scheduleStatus"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=filterMatches});const cf=$("#categoryFilter");if(cf)cf.onchange=()=>{categoryFilter=cf.value;render()};const sc=$("#standingCategory");if(sc)sc.onchange=()=>$("#standingContent").innerHTML=standingsHtml(sc.value);}
 function filterTeams(){const q=$("#teamSearch").value.toLowerCase(),c=$("#teamCategory").value;$("#teamRows").innerHTML=teamRows(event().teams.filter(t=>t.name.toLowerCase().includes(q)&&(!c||t.category_id===c)))}
 function filterMatches(){const c=$("#scheduleCategory").value,s=$("#scheduleStage").value,st=$("#scheduleStatus").value;$("#matchRows").innerHTML=matchRows(event().matches.filter(m=>(!c||m.category_id===c)&&(!s||m.stage===s)&&(!st||m.status===st)))}
 function openTeamDialog(id=""){
  const e=event(),t=e.teams.find(x=>x.id===id)||{},select=$("#teamCategorySelect");
- select.innerHTML=(e.categories||[]).map(c=>`<option value="${esc(c.id)}" ${c.id===(t.category_id||e.categories[0]?.id)?"selected":""}>${esc(c.name)}</option>`).join("");
+ select.innerHTML=categoryOptions(t.category_id||e.categories[0]?.id||"",false);
  $("#teamEditId").value=id;
- $("#teamDialogTitle").textContent=id?"Edit tim":"Tambah tim";
+ $("#teamFormTitle").textContent=id?"Edit Data Tim":"Formulir Pendaftaran Tim";
  $("#teamName").value=t.name||"";
  $("#teamManager").value=t.manager||"";
  $("#teamPhone").value=t.phone||"";
  const hasCategories=(e.categories||[]).length>0;
  select.disabled=!hasCategories;
  $("#teamName").disabled=!hasCategories;
- $("#teamForm").querySelector('button[type="submit"]').disabled=!hasCategories;
- let note=$("#teamCategoryNote");
- if(!note){note=document.createElement("div");note.id="teamCategoryNote";note.className="notice";select.parentElement.after(note);}
- note.textContent=hasCategories?"Pilih nama kategori. Sistem akan menyimpan ID kategori secara otomatis.":"Belum ada kategori. Buat kategori terlebih dahulu melalui menu Kategori, kemudian tambahkan tim.";
- note.classList.toggle("hidden",hasCategories);
- $("#teamDialog").showModal();
+ $("#teamSaveButton").disabled=!hasCategories;
+ $("#teamCategoryNote").textContent=hasCategories
+  ?"Pilih nama kategori. ID kategori akan dihubungkan otomatis oleh sistem."
+  :"Belum ada kategori. Buat kategori terlebih dahulu melalui menu Kategori Peserta.";
+ $("#teamFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ if(!id)$("#teamName").focus({preventScroll:true});
+}
+function resetTeamForm(){
+ $("#teamEditId").value="";
+ $("#teamFormTitle").textContent="Formulir Pendaftaran Tim";
+ $("#teamName").value="";
+ $("#teamManager").value="";
+ $("#teamPhone").value="";
+ $("#teamCategorySelect").value=event().categories[0]?.id||"";
+ $("#teamSaveButton").textContent="Simpan tim";
 }
 function saveTeamForm(ev){
  ev.preventDefault();
@@ -135,7 +159,7 @@ function saveTeamForm(ev){
  const fields={name,category_id:catId,manager:$("#teamManager").value.trim(),phone:$("#teamPhone").value.trim()};
  if(t)Object.assign(t,fields);
  else e.teams.push({id:uid(),...fields,group_name:"",paid:false});
- save();$("#teamDialog").close();render();toast(t?"Data tim diperbarui.":"Tim berhasil ditambahkan.");
+ save();render();toast(t?"Data tim diperbarui.":"Tim berhasil ditambahkan.");
 }
 function action(a,id){const e=event();if(a==="create-event"){const name=prompt("Nama turnamen baru:");if(!name)return;const slug=name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const ev={id:uid(),name,slug,date:"",venue:"",is_public:true,format:"group_knockout",field_count:2,start_time:"07:30",match_minutes:30,break_minutes:0,categories:[],teams:[],matches:[],groups:[]};state.events.push(ev);state.activeEventId=ev.id;save();go("settings");toast("Turnamen baru dibuat.");}
 if(a==="activate-event"){state.activeEventId=id;categoryFilter="";save();go("dashboard");}

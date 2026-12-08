@@ -78,3 +78,8 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - ID kategori dihubungkan otomatis saat menyimpan.
 - Jika belum ada kategori, formulir memberi arahan untuk membuat kategori terlebih dahulu.
 - Menu **Kategori Peserta** ditampilkan di navigasi agar panitia dapat membuat kategori sebelum mendaftarkan tim.\n
+## Perbaikan v3.2 — Formulir Tim di Halaman
+- Formulir tambah/edit tim sekarang tampil langsung di halaman Data Tim.
+- Tidak menggunakan popup/modal untuk input data tim.
+- Tombol Edit mengisi formulir pada halaman yang sama.
+- Tombol Formulir tim baru mengarahkan panitia ke formulir.

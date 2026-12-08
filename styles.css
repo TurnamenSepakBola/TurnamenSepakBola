@@ -3,3 +3,13 @@
 @media(max-width:900px){.sidebar{width:220px}.main{margin-left:220px;width:calc(100% - 220px)}.content{padding:22px}.topbar{padding:0 22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s;width:250px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.topbar{height:68px;padding:0 13px}.mobile-menu{display:block;border:0;background:#eef4ef;border-radius:8px;padding:8px;margin-right:10px}.topbar>div:nth-child(2){margin-right:auto}.today{display:none}.content{padding:20px 13px}.stats{gap:8px}.stat-card{padding:12px}.stat-value{font-size:22px}.dashboard-grid,.group-grid,.settings-grid{grid-template-columns:1fr}.page-head{align-items:flex-start;flex-direction:column}.footer{padding:13px}.form-grid{grid-template-columns:1fr}}
 @media print{.sidebar,.topbar,.page-head .btn,.footer,.filters{display:none!important}.main{margin:0;width:100%}.content{padding:0}.panel{box-shadow:none}}
+
+/* Inline participant registration form */
+.team-form-panel{scroll-margin-top:92px}
+.team-form{display:block}
+.team-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.team-form .form-grid label{display:block;font-size:11px;font-weight:700;color:#435148}
+.team-form .form-grid input,.team-form .form-grid select{display:block;width:100%;margin-top:6px;min-height:39px}
+.team-form-actions{margin-top:16px}
+.team-form .form-note{margin-top:12px}
+@media(max-width:650px){.team-form .form-grid{grid-template-columns:1fr}}
