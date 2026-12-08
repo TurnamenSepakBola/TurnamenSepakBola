@@ -88,3 +88,10 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - Tambah dan edit kategori menggunakan formulir inline pada halaman Kategori Peserta.
 - Nama kategori, keterangan usia/kelas, batas jumlah tim, dan format kompetisi diisi dalam satu formulir.
 - Tidak ada prompt browser untuk tambah/edit kategori.
+
+
+## Perbaikan antarmuka v3.4
+- Mencegah overflow horizontal pada halaman dan panel klasemen.
+- Form pembuatan turnamen, pertandingan manual, dan input skor ditampilkan langsung di halaman.
+- Mengganti konfirmasi hapus dengan konfirmasi inline.
+- Menghapus pemanggilan JavaScript `prompt()`, `confirm()`, dan `alert()`.
