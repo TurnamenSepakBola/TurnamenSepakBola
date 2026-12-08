@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <title>TMS — Administrasi Turnamen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell" id="adminApp">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div><strong>TOURNAMENT</strong><span>MANAGEMENT SYSTEM</span></div>
+      </div>
+      <div class="side-label">MENU UTAMA</div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="teams"><span>♧</span> Data Tim</button>
+        <button class="nav-link" data-page="groups"><span>▤</span> Pembagian Grup</button>
+        <button class="nav-link" data-page="schedule"><span>◷</span> Jadwal Pertandingan</button>
+        <button class="nav-link" data-page="standings"><span>▥</span> Klasemen</button>
+        <button class="nav-link" data-page="settings"><span>⚙</span> Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><i id="connectionDot"></i><span id="connectionText">Mode Demo</span></div>
+        <button class="btn btn-ghost btn-full" id="authButton">Masuk Supabase</button>
+        <small>Versi awal · TMS 1.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div><div class="eyebrow">PANEL ADMINISTRATOR</div><div class="top-title" id="pageTitle">Dashboard</div></div>
+        <div class="top-actions"><span class="today" id="todayLabel"></span><div class="avatar">A</div></div>
+      </header>
+      <section class="content" id="pageContent"></section>
+      <footer class="footer">© <span id="year"></span> Tournament Management System <span>•</span> Dikelola panitia turnamen</footer>
+    </main>
+  </div>
+
+  <dialog id="authDialog" class="dialog">
+    <form method="dialog" class="dialog-head"><div><div class="eyebrow">KONEKSI AKUN</div><h2>Akun administrator</h2></div><button class="icon-btn" value="cancel">✕</button></form>
+    <div class="dialog-body">
+      <p class="muted">Masuk atau buat akun Supabase untuk menyimpan data turnamen secara online. Tanpa konfigurasi Supabase, aplikasi tetap bisa dicoba dalam Mode Demo.</p>
+      <label>Email<input id="authEmail" type="email" placeholder="admin@email.com"></label>
+      <label>Password<input id="authPassword" type="password" placeholder="Minimal 6 karakter"></label>
+      <div class="button-row"><button class="btn btn-primary" id="loginBtn" type="button">Masuk</button><button class="btn btn-light" id="signupBtn" type="button">Daftar akun</button></div>
+      <div class="form-note" id="authMessage"></div>
+    </div>
+  </dialog>
+  <div id="publicApp" class="hidden"></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
