@@ -95,3 +95,8 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - Form pembuatan turnamen, pertandingan manual, dan input skor ditampilkan langsung di halaman.
 - Mengganti konfirmasi hapus dengan konfirmasi inline.
 - Menghapus pemanggilan JavaScript `prompt()`, `confirm()`, dan `alert()`.
+
+
+## Pembaruan fitur
+- Tombol **Hapus** tersedia pada setiap kartu turnamen, dengan konfirmasi sebelum seluruh data turnamen terkait dihapus.
+- Logo header dapat diunggah dari bagian kanan header (PNG/JPG, maksimal 2 MB), diganti, atau dihapus. Logo tersimpan pada browser dan ikut disinkronkan ke workspace Supabase serta halaman publik.

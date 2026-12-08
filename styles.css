@@ -49,3 +49,13 @@ table{width:100%;min-width:600px}
  .topbar{min-width:0}
  .top-actions{gap:8px}
 }
+
+/* Header logo controls and tournament deletion */
+.header-logo-control{display:flex;align-items:center;gap:8px}
+.header-logo-preview{width:38px;height:38px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px}
+.logo-pick{white-space:nowrap}
+.btn-logo-remove{padding:8px 10px}
+.btn-danger{background:#fff1f1!important;color:#b83232!important;border:1px solid #f0caca!important}
+.btn-danger:hover{background:#ffe4e4!important}
+.public-header-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 14px;background:#fff;border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+@media(max-width:700px){.header-logo-control{gap:5px}.header-logo-preview{width:30px;height:30px}.logo-pick{font-size:10px;padding:7px}.btn-logo-remove{font-size:10px;padding:7px}.topbar{padding:0 14px}.top-actions{gap:8px}}
