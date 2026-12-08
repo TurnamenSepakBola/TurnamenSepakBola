@@ -177,8 +177,8 @@ function downloadSchedule(){
  const rows=e.matches.filter(m=>(!category||m.category_id===category)&&(!stage||m.stage===stage)&&(!status||m.status===status))
   .slice().sort((a,b)=>(String(a.date||"")+String(a.time||"")).localeCompare(String(b.date||"")+String(b.time||"")));
  if(!rows.length){toast("Tidak ada jadwal sesuai filter yang dipilih.");return;}
- if(!window.jspdf?.jsPDF||!window.jspdfAutotable?.autoTable){
-  toast("Fitur PDF belum termuat. Periksa koneksi internet lalu coba lagi.");return;
+ if(!window.jspdf?.jsPDF){
+  toast("Library PDF belum termuat. Muat ulang halaman dan coba lagi.");return;
  }
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
@@ -197,7 +197,10 @@ function downloadSchedule(){
   `${m.home_score??"-"} - ${m.away_score??"-"}`,
   m.status==="finished"?"Selesai":m.status==="live"?"Live":"Terjadwal"
  ]);
- window.jspdfAutotable.autoTable(doc,{
+ if(typeof doc.autoTable!=="function"){
+  toast("Plugin tabel PDF belum termuat. Muat ulang halaman dan coba lagi.");return;
+ }
+ doc.autoTable({
   startY:40,head:[["No","Tanggal","Jam","Kategori","Lapangan","Babak","Grup","Pertandingan","Skor","Status"]],
   body,theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2,overflow:"linebreak"},
   headStyles:{fillColor:[22,75,54],textColor:255,fontStyle:"bold"},
