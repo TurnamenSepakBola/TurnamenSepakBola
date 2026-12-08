@@ -59,3 +59,25 @@ table{width:100%;min-width:600px}
 .btn-danger:hover{background:#ffe4e4!important}
 .public-header-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 14px;background:#fff;border-radius:16px;padding:6px;box-shadow:var(--shadow)}
 @media(max-width:700px){.header-logo-control{gap:5px}.header-logo-preview{width:30px;height:30px}.logo-pick{font-size:10px;padding:7px}.btn-logo-remove{font-size:10px;padding:7px}.topbar{padding:0 14px}.top-actions{gap:8px}}
+
+
+/* Public-first site and protected administrator sign-in */
+.admin-login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#10251d,#1b4632)}
+.admin-login-card{width:min(440px,100%);background:#fff;border-radius:18px;padding:30px;box-shadow:0 24px 70px #06160e55}
+.admin-login-mark{width:48px;height:48px;border-radius:13px;background:var(--lime);color:#173b2a;display:grid;place-items:center;font:800 27px Manrope;margin-bottom:18px}
+.admin-login-card h1{font:800 24px Manrope;margin:7px 0 9px;color:var(--ink)}
+.admin-login-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 18px}
+.admin-login-card label{display:block;font-size:11px;font-weight:700;margin:13px 0;color:#435148}
+.admin-login-card input{display:block;width:100%;margin-top:6px;min-height:42px}
+.admin-login-card .btn{margin-top:12px;min-height:42px}
+.public-back-link,.admin-entry-link{display:inline-block;color:#d1e4d7;text-decoration:none;font-size:11px;margin-top:15px}
+.public-back-link{color:var(--green)}
+.admin-entry-link{margin-left:10px;color:var(--green);font-weight:700}
+.public-index-panel{max-width:760px;margin:20px auto}
+.public-event-link{display:flex;flex-direction:column;gap:6px;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.public-event-link:last-child{border-bottom:0}
+.public-event-link b{font:800 16px Manrope}
+.public-event-link span,.public-event-link small{color:var(--muted);font-size:11px}
+.public-event-switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:11px;color:#d8e5dd}
+.public-event-switch select{min-width:180px}
+@media(max-width:520px){.admin-login-card{padding:23px}.public-event-switch{align-items:flex-start;flex-direction:column}}

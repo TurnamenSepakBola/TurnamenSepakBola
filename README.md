@@ -12,7 +12,8 @@ Aplikasi starter administrasi turnamen sepak bola: multi-event, multi-kategori, 
 - Input skor dan status pertandingan.
 - Klasemen otomatis per grup dengan poin, gol, dan selisih gol.
 - Laporan ringkas peserta, pembayaran, dan hasil; siap cetak / Save as PDF.
-- Halaman publik dengan URL `?public=slug`, menampilkan jadwal/hasil, klasemen, dan daftar tim tanpa login.
+- Halaman publik menjadi halaman utama (URL root), menampilkan informasi turnamen, jadwal/hasil, klasemen, dan daftar tim tanpa login.
+- Panel administrator dipisahkan pada URL `?admin=1` dan wajib login Supabase; tidak ada lagi akses Mode Demo tanpa autentikasi.
 - Mode Demo menyimpan data pada localStorage browser.
 
 ## Struktur
@@ -24,8 +25,8 @@ Aplikasi starter administrasi turnamen sepak bola: multi-event, multi-kategori, 
 
 ## Menjalankan
 1. Ekstrak ZIP.
-2. Buka folder di VS Code dan jalankan `index.html` melalui Live Server.
-3. Mode Demo langsung aktif. Data tersimpan di browser yang sama.
+2. Deploy melalui hosting web/Live Server dengan koneksi Supabase aktif.
+3. Pengunjung membuka URL utama untuk melihat informasi publik. Administrator membuka URL dengan `?admin=1` lalu login.
 
 ## GitHub Pages
 1. Buat repository baru di GitHub.
@@ -40,8 +41,9 @@ Aplikasi starter administrasi turnamen sepak bola: multi-event, multi-kategori, 
 4. Konfigurasi Project URL dan publishable key sudah diisi pada `app.js` sesuai kredensial yang diberikan.
 5. Jalankan ulang seluruh `supabase/schema.sql` di SQL Editor (termasuk tabel `tms_workspaces` dan `tms_public_pages`).
 6. Deploy ulang GitHub Pages.
-7. Buat akun admin melalui tombol **Koneksi Supabase** → **Daftar akun**, lalu masuk. Jika konfirmasi email Supabase aktif, verifikasi email terlebih dahulu.
-8. Setelah login, workspace tersimpan ke tabel `tms_workspaces`. Halaman publik mengambil proyeksi data aman dari `tms_public_pages` berdasarkan slug.
+7. Buat akun administrator melalui Supabase Dashboard → Authentication → Users (invite/add user). Registrasi mandiri tidak ditampilkan pada halaman publik.
+8. Administrator masuk melalui URL aplikasi ditambah `?admin=1`.
+9. Setelah login, workspace tersimpan ke tabel `tms_workspaces`. Halaman publik mengambil proyeksi data aman dari `tms_public_pages`.
 
 **Penting:** jangan pernah memasukkan `service_role` key ke browser atau repository. Gunakan anon/publishable key dan RLS.
 
@@ -51,9 +53,10 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 ## Status integrasi cloud
 - Login/registrasi menggunakan Supabase Auth.
 - Setelah login, data workspace admin dimuat dari/ disimpan ke `tms_workspaces` (satu workspace per akun).
-- Halaman publik `?public=slug` mengambil data dari `tms_public_pages`.
+- Halaman publik utama mengambil seluruh turnamen terpublikasi dari `tms_public_pages`; tautan `?public=slug` tetap didukung.
+- Panel admin hanya terbuka setelah autentikasi Supabase pada `?admin=1`.
 - `tms_public_pages` hanya menyimpan proyeksi publik: nama turnamen, kategori, nama tim, grup, jadwal dan hasil. Kontak official, data pemain, dan pembayaran tidak dimasukkan ke proyeksi.
-- Mode Demo tetap menggunakan localStorage jika belum login.
+- Mode Demo tanpa login dinonaktifkan agar pengunjung tidak dapat masuk ke panel administrasi.
 - RLS membatasi workspace ke pemilik akun dan mengizinkan pengunjung membaca halaman yang dipublikasikan.
 - Simpan cloud berlangsung setelah tindakan perubahan data saat sesi admin sudah login. Saat login pertama, data demo lokal akan diunggah jika workspace cloud akun tersebut belum ada; jika sudah ada, data cloud menjadi sumber utama.
 
