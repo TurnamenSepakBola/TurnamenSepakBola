@@ -21,6 +21,7 @@
       <div class="side-label">MENU UTAMA</div>
       <nav class="nav">
         <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="categories"><span>▣</span> Kategori Peserta</button>
         <button class="nav-link" data-page="teams"><span>♧</span> Data Tim</button>
         <button class="nav-link" data-page="groups"><span>▤</span> Pembagian Grup</button>
         <button class="nav-link" data-page="schedule"><span>◷</span> Jadwal Pertandingan</button>
@@ -45,6 +46,28 @@
     </main>
   </div>
 
+  <dialog id="teamDialog" class="dialog">
+    <form id="teamForm">
+      <div class="dialog-head">
+        <div><div class="eyebrow">ADMINISTRASI PESERTA</div><h2 id="teamDialogTitle">Tambah tim</h2></div>
+        <button class="icon-btn" type="button" id="closeTeamDialog">✕</button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" id="teamEditId">
+        <label>Nama tim<input id="teamName" required maxlength="100" placeholder="Contoh: Garuda Muda"></label>
+        <label>Kategori peserta
+          <select id="teamCategorySelect" required></select>
+        </label>
+        <div class="form-note">Pilih nama kategori. ID kategori akan dihubungkan otomatis oleh sistem.</div>
+        <label>Manager / Official<input id="teamManager" maxlength="100" placeholder="Nama manager atau official"></label>
+        <label>Nomor kontak<input id="teamPhone" maxlength="40" placeholder="Nomor WhatsApp / telepon"></label>
+        <div class="button-row" style="margin-top:18px">
+          <button class="btn btn-primary" type="submit">Simpan tim</button>
+          <button class="btn btn-light" type="button" id="cancelTeamDialog">Batal</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
   <dialog id="authDialog" class="dialog">
     <form method="dialog" class="dialog-head"><div><div class="eyebrow">KONEKSI AKUN</div><h2>Akun administrator</h2></div><button class="icon-btn" value="cancel">✕</button></form>
     <div class="dialog-body">

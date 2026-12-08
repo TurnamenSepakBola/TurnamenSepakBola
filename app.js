@@ -66,6 +66,9 @@ function init(){
   return;
  }
  load();$("#todayLabel").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"short",year:"numeric"}).format(new Date());$("#year").textContent=new Date().getFullYear();
+ $("#closeTeamDialog").onclick=()=>$("#teamDialog").close();
+ $("#cancelTeamDialog").onclick=()=>$("#teamDialog").close();
+ $("#teamForm").onsubmit=saveTeamForm;
  if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){
   state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   state.client.auth.getSession().then(async({data})=>{
@@ -105,12 +108,41 @@ function formatOptions(v){return [["group_knockout","Grup dilanjutkan gugur"],["
 function bindPage(){document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>action(b.dataset.act,b.dataset.id));["teamSearch","teamCategory"].forEach(id=>{const el=$("#"+id);if(el)el.oninput=filterTeams});["scheduleCategory","scheduleStage","scheduleStatus"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=filterMatches});const cf=$("#categoryFilter");if(cf)cf.onchange=()=>{categoryFilter=cf.value;render()};const sc=$("#standingCategory");if(sc)sc.onchange=()=>$("#standingContent").innerHTML=standingsHtml(sc.value);}
 function filterTeams(){const q=$("#teamSearch").value.toLowerCase(),c=$("#teamCategory").value;$("#teamRows").innerHTML=teamRows(event().teams.filter(t=>t.name.toLowerCase().includes(q)&&(!c||t.category_id===c)))}
 function filterMatches(){const c=$("#scheduleCategory").value,s=$("#scheduleStage").value,st=$("#scheduleStatus").value;$("#matchRows").innerHTML=matchRows(event().matches.filter(m=>(!c||m.category_id===c)&&(!s||m.stage===s)&&(!st||m.status===st)))}
+function openTeamDialog(id=""){
+ const e=event(),t=e.teams.find(x=>x.id===id)||{},select=$("#teamCategorySelect");
+ select.innerHTML=(e.categories||[]).map(c=>`<option value="${esc(c.id)}" ${c.id===(t.category_id||e.categories[0]?.id)?"selected":""}>${esc(c.name)}</option>`).join("");
+ $("#teamEditId").value=id;
+ $("#teamDialogTitle").textContent=id?"Edit tim":"Tambah tim";
+ $("#teamName").value=t.name||"";
+ $("#teamManager").value=t.manager||"";
+ $("#teamPhone").value=t.phone||"";
+ const hasCategories=(e.categories||[]).length>0;
+ select.disabled=!hasCategories;
+ $("#teamName").disabled=!hasCategories;
+ $("#teamForm").querySelector('button[type="submit"]').disabled=!hasCategories;
+ let note=$("#teamCategoryNote");
+ if(!note){note=document.createElement("div");note.id="teamCategoryNote";note.className="notice";select.parentElement.after(note);}
+ note.textContent=hasCategories?"Pilih nama kategori. Sistem akan menyimpan ID kategori secara otomatis.":"Belum ada kategori. Buat kategori terlebih dahulu melalui menu Kategori, kemudian tambahkan tim.";
+ note.classList.toggle("hidden",hasCategories);
+ $("#teamDialog").showModal();
+}
+function saveTeamForm(ev){
+ ev.preventDefault();
+ const e=event(),id=$("#teamEditId").value,name=$("#teamName").value.trim(),catId=$("#teamCategorySelect").value;
+ if(!name){toast("Nama tim wajib diisi.");return;}
+ if(!catId||!e.categories.some(c=>c.id===catId)){toast("Pilih kategori yang tersedia.");return;}
+ const t=e.teams.find(x=>x.id===id);
+ const fields={name,category_id:catId,manager:$("#teamManager").value.trim(),phone:$("#teamPhone").value.trim()};
+ if(t)Object.assign(t,fields);
+ else e.teams.push({id:uid(),...fields,group_name:"",paid:false});
+ save();$("#teamDialog").close();render();toast(t?"Data tim diperbarui.":"Tim berhasil ditambahkan.");
+}
 function action(a,id){const e=event();if(a==="create-event"){const name=prompt("Nama turnamen baru:");if(!name)return;const slug=name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const ev={id:uid(),name,slug,date:"",venue:"",is_public:true,format:"group_knockout",field_count:2,start_time:"07:30",match_minutes:30,break_minutes:0,categories:[],teams:[],matches:[],groups:[]};state.events.push(ev);state.activeEventId=ev.id;save();go("settings");toast("Turnamen baru dibuat.");}
 if(a==="activate-event"){state.activeEventId=id;categoryFilter="";save();go("dashboard");}
 if(a==="public-link"){const ev=state.events.find(x=>x.id===id);window.open(location.pathname+"?public="+encodeURIComponent(ev.slug),"_blank");}
 if(a==="add-category"||a==="edit-category"){const c=e.categories.find(x=>x.id===id)||{};const name=prompt("Nama kategori (contoh U10 / Senior Putri):",c.name||"");if(!name)return;const age=prompt("Keterangan usia / kelas:",c.age_label||"")||"";const f=prompt("Format: group_knockout / round_robin / knockout",c.format||e.format)||e.format;const limit=Number(prompt("Batas jumlah tim (0 = tanpa batas):",c.team_limit||0)||0);if(id)Object.assign(c,{name,age_label:age,format:f,team_limit:limit});else e.categories.push({id:uid(),name,age_label:age,format:f,team_limit:limit});save();render();toast("Kategori disimpan.");}
 if(a==="delete-category"){if(e.teams.some(t=>t.category_id===id)){toast("Kategori masih memiliki tim. Pindahkan/hapus tim terlebih dahulu.");return;}if(confirm("Hapus kategori ini?")){e.categories=e.categories.filter(c=>c.id!==id);save();render();}}
-if(a==="add-team"||a==="edit-team"){const t=e.teams.find(x=>x.id===id)||{};const name=prompt("Nama tim:",t.name||"");if(!name)return;const catId=prompt("ID kategori yang dipakai:\n"+e.categories.map(c=>`${c.name} = ${c.id}`).join("\n"),t.category_id||e.categories[0]?.id||"");if(!catId||!e.categories.some(c=>c.id===catId)){toast("ID kategori tidak ditemukan.");return;}const manager=prompt("Nama manager / official:",t.manager||"")||"",phone=prompt("Nomor kontak:",t.phone||"")||"";if(id)Object.assign(t,{name,category_id:catId,manager,phone});else e.teams.push({id:uid(),name,category_id:catId,manager,phone,group_name:"",paid:false});save();render();toast("Data tim disimpan.");}
+if(a==="add-team"||a==="edit-team"){openTeamDialog(id||"");}
 if(a==="delete-team"){if(confirm("Hapus tim dan keterkaitan datanya?")){e.teams=e.teams.filter(t=>t.id!==id);e.matches=e.matches.filter(m=>m.home_team_id!==id&&m.away_team_id!==id);save();render();}}
 if(a==="make-groups"){const n=Math.max(1,Math.min(16,Number($("#groupCount").value)||1));e.groups=Array.from({length:n},(_,i)=>({id:uid(),name:String.fromCharCode(65+i)}));e.teams.filter(t=>t.category_id===selectedCategory()).forEach(t=>t.group_name="");save();render();toast("Struktur grup dibuat.");}
 if(a==="draw-groups"){const members=e.teams.filter(t=>t.category_id===selectedCategory());if(!members.length){toast("Belum ada tim dalam kategori ini.");return;}if(!e.groups.length){toast("Buat struktur grup terlebih dahulu.");return;}if(!confirm("Acak tim kategori "+categoryName(selectedCategory())+" ke "+e.groups.length+" grup?"))return;const shuffled=[...members].sort(()=>Math.random()-.5);shuffled.forEach((t,i)=>t.group_name=e.groups[i%e.groups.length].name);save();render();toast("Undian grup selesai.");}

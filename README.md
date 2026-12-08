@@ -70,3 +70,11 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - Tambahkan pembayaran dan unggah bukti dengan Supabase Storage.
 - Implementasikan bracket dinamis dan validasi benturan jadwal.
 - Tambahkan ekspor Excel/PDF, audit log, backup, dan uji RLS.
+
+
+## Perbaikan v3.1 — Formulir Data Tim
+- Tambah/Edit tim menggunakan formulir modal, bukan prompt browser.
+- Kategori dipilih berdasarkan nama pada dropdown.
+- ID kategori dihubungkan otomatis saat menyimpan.
+- Jika belum ada kategori, formulir memberi arahan untuk membuat kategori terlebih dahulu.
+- Menu **Kategori Peserta** ditampilkan di navigasi agar panitia dapat membuat kategori sebelum mendaftarkan tim.\n
