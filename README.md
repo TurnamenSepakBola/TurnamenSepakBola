@@ -107,3 +107,4 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 
 ## Status pembayaran tim
 Pada menu **Data Tim**, admin dapat menandai pembayaran biaya pendaftaran sebagai **Lunas** atau mengembalikannya menjadi **Belum Lunas**. Waktu penandaan lunas disimpan pada `paid_at`. Ringkasan total tim, lunas, dan belum lunas ditampilkan di atas daftar tim. Perubahan disimpan melalui mekanisme penyimpanan workspace yang sudah tersedia.
+\n\n## Turnamen multi-hari\nForm turnamen dan pengaturan sekarang mendukung tanggal mulai dan tanggal selesai. Generator menjadwalkan pertandingan per hari sesuai jam mulai, batas akhir harian, durasi, jeda, jumlah lapangan, dan mengembalikan peringatan bila jadwal melampaui tanggal selesai.\n
