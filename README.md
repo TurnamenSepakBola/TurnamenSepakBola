@@ -14,7 +14,7 @@ Aplikasi starter administrasi turnamen sepak bola: multi-event, multi-kategori, 
 - Laporan ringkas peserta, pembayaran, dan hasil; siap cetak / Save as PDF.
 - Halaman publik menjadi halaman utama (URL root), menampilkan informasi turnamen, jadwal/hasil, klasemen, dan daftar tim tanpa login.
 - Panel administrator dipisahkan pada URL `?admin=1` dan wajib login Supabase; tidak ada lagi akses Mode Demo tanpa autentikasi.
-- Mode Demo menyimpan data pada localStorage browser.
+- Data kerja sementara disimpan pada localStorage browser; panel administrator tetap membutuhkan autentikasi Supabase.
 
 ## Struktur
 - `index.html`: aplikasi admin dan public microsite
@@ -56,7 +56,7 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 - Halaman publik utama mengambil seluruh turnamen terpublikasi dari `tms_public_pages`; tautan `?public=slug` tetap didukung.
 - Panel admin hanya terbuka setelah autentikasi Supabase pada `?admin=1`.
 - `tms_public_pages` hanya menyimpan proyeksi publik: nama turnamen, kategori, nama tim, grup, jadwal dan hasil. Kontak official, data pemain, dan pembayaran tidak dimasukkan ke proyeksi.
-- Mode Demo tanpa login dinonaktifkan agar pengunjung tidak dapat masuk ke panel administrasi.
+- Panel administrator tanpa login dinonaktifkan agar pengunjung tidak dapat masuk ke panel administrasi.
 - RLS membatasi workspace ke pemilik akun dan mengizinkan pengunjung membaca halaman yang dipublikasikan.
 - Simpan cloud berlangsung setelah tindakan perubahan data saat sesi admin sudah login. Saat login pertama, data demo lokal akan diunggah jika workspace cloud akun tersebut belum ada; jika sudah ada, data cloud menjadi sumber utama.
 
@@ -108,3 +108,12 @@ SQL mengizinkan pengunjung anonim membaca turnamen yang `is_public=true`, katego
 ## Status pembayaran tim
 Pada menu **Data Tim**, admin dapat menandai pembayaran biaya pendaftaran sebagai **Lunas** atau mengembalikannya menjadi **Belum Lunas**. Waktu penandaan lunas disimpan pada `paid_at`. Ringkasan total tim, lunas, dan belum lunas ditampilkan di atas daftar tim. Perubahan disimpan melalui mekanisme penyimpanan workspace yang sudah tersedia.
 \n\n## Turnamen multi-hari\nForm turnamen dan pengaturan sekarang mendukung tanggal mulai dan tanggal selesai. Generator menjadwalkan pertandingan per hari sesuai jam mulai, batas akhir harian, durasi, jeda, jumlah lapangan, dan mengembalikan peringatan bila jadwal melampaui tanggal selesai.\n
+
+## Perbaikan keamanan dan stabilitas
+- Akses anonim langsung ke tabel `teams` dicabut karena tabel tersebut memuat nama manager dan nomor telepon. Halaman publik wajib membaca proyeksi tersanitasi `tms_public_pages`.
+- Generator jadwal kini menghitung seluruh slot sebelum mengubah data. Jika rentang tanggal, jam operasional, atau jumlah lapangan tidak mencukupi, proses dibatalkan dan jadwal lama dipertahankan.
+- Perhitungan slot memperhitungkan durasi pertandingan sehingga pertandingan terakhir tidak melewati batas jam operasional.
+- Perubahan status/hasil pertandingan sistem gugur kini menyinkronkan ulang peserta di babak berikutnya. Hasil babak turunan yang tidak lagi valid akan direset agar peserta yang salah tidak tetap lolos.
+
+### Catatan penerapan database
+Jalankan `supabase/patch_security_public_access.sql` di Supabase SQL Editor untuk mencabut akses anonim langsung ke tabel operasional. Alternatifnya, jalankan ulang `supabase/schema.sql`. Perubahan SQL tidak dapat diterapkan otomatis dari file frontend.

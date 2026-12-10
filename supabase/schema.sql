@@ -118,9 +118,12 @@ create policy "public reads categories" on public.categories for select to anon,
 drop policy if exists "public reads groups" on public.tournament_groups;
 create policy "public reads groups" on public.tournament_groups for select to anon,authenticated
  using(exists(select 1 from public.tournaments t where t.id=tournament_groups.tournament_id and t.is_public=true));
+-- Never expose the teams table directly: it contains manager names and private contact data.
+-- Public pages must use the sanitized tms_public_pages projection below.
 drop policy if exists "public reads teams" on public.teams;
-create policy "public reads teams" on public.teams for select to anon,authenticated
- using(exists(select 1 from public.tournaments t where t.id=teams.tournament_id and t.is_public=true));
+revoke select on public.teams from anon;
+-- Public microsites read only the sanitized projection, never the operational tables.
+revoke select on public.tournaments, public.categories, public.tournament_groups, public.matches from anon;
 drop policy if exists "public reads matches" on public.matches;
 create policy "public reads matches" on public.matches for select to anon,authenticated
  using(exists(select 1 from public.tournaments t where t.id=matches.tournament_id and t.is_public=true));
