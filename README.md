@@ -121,3 +121,14 @@ Jalankan `supabase/patch_security_public_access.sql` di Supabase SQL Editor untu
 
 ## Statistik pertandingan
 Pada menu **Jadwal & Hasil**, buka tombol **Skor & Statistik** untuk mencatat hasil dan kejadian pertandingan. Statistik mendukung gol, gol bunuh diri, kartu kuning, kartu merah, serta pergantian pemain. Setiap kejadian mencatat tim, nama pemain, nomor punggung, menit kejadian, dan keterangan. Data tersimpan pada data pertandingan di penyimpanan lokal dan workspace Supabase.
+
+
+## Modul Keuangan Turnamen
+
+- Setiap turnamen memiliki buku kas tersendiri; transaksi tidak tercampur antar-event.
+- Atur biaya pendaftaran per tim. Saat status tim ditandai **Lunas**, sistem membuat pemasukan biaya pendaftaran dan jurnal debit-kredit otomatis. Jika status dikembalikan menjadi **Belum Lunas**, transaksi pendaftaran terkait dibatalkan.
+- Catat pemasukan dan pengeluaran dengan tanggal, kategori, nominal, pihak terkait, serta keterangan. Bukti transaksi dapat dicetak.
+- Pembayaran honor wasit yang ditandai lunas dari menu Manajemen Wasit dicatat sebagai pengeluaran.
+- Tersedia ringkasan saldo kas, buku kas dengan pencarian/filter, jurnal umum, neraca saldo, laporan arus kas, rincian pemasukan/pengeluaran, dan surplus/defisit berdasarkan periode.
+- Data keuangan disimpan pada data workspace turnamen yang sama dengan event dan otomatis mengikuti mekanisme penyimpanan lokal/Supabase yang sudah ada. Data keuangan tidak dimasukkan ke proyeksi halaman publik.
+- Untuk turnamen lama, nominal biaya pendaftaran awal adalah Rp0. Atur nominal pada menu Keuangan sebelum menandai pembayaran tim agar pemasukan tercatat dengan nilai yang benar.
