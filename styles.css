@@ -96,3 +96,15 @@ table{width:100%;min-width:600px}
 .btn-unpaid{background:#fff5e7;color:#995d08;border:1px solid #f2dfbd}
 .payment-date{display:block;color:#718078;font-size:11px;margin-top:4px}
 @media(max-width:760px){.payment-summary{grid-template-columns:1fr}.team-actions{min-width:180px}.table-wrap{overflow-x:auto}}
+
+/* Referee management */
+.ref-paid{display:flex!important;align-items:center;gap:6px;white-space:nowrap}.ref-paid input{width:auto!important;margin:0!important}.ref-honor-input{min-width:110px;max-width:130px}.panel select,.panel input{max-width:100%}
+@media(max-width:650px){.ref-honor-input{min-width:100px}.ref-paid{font-size:10px}}
+
+/* Schedule referee assignment and public fixture details */
+.schedule-ref-cell{min-width:190px;vertical-align:top}
+.schedule-ref-select{display:flex!important;align-items:center;gap:6px;margin:3px 0;font-size:10px;white-space:nowrap}
+.schedule-ref-select span{width:62px;flex:0 0 62px;color:var(--muted,#68776f)}
+.schedule-ref-select select{min-width:118px;width:100%;padding:6px 7px;font-size:11px}
+.match-referees{margin-top:5px;color:var(--muted,#68776f);font-size:10px;line-height:1.5}
+@media(max-width:650px){.schedule-ref-cell{min-width:180px}.schedule-ref-select span{width:58px;flex-basis:58px}}
