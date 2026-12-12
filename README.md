@@ -117,3 +117,7 @@ Pada menu **Data Tim**, admin dapat menandai pembayaran biaya pendaftaran sebaga
 
 ### Catatan penerapan database
 Jalankan `supabase/patch_security_public_access.sql` di Supabase SQL Editor untuk mencabut akses anonim langsung ke tabel operasional. Alternatifnya, jalankan ulang `supabase/schema.sql`. Perubahan SQL tidak dapat diterapkan otomatis dari file frontend.
+
+
+## Statistik pertandingan
+Pada menu **Jadwal & Hasil**, buka tombol **Skor & Statistik** untuk mencatat hasil dan kejadian pertandingan. Statistik mendukung gol, gol bunuh diri, kartu kuning, kartu merah, serta pergantian pemain. Setiap kejadian mencatat tim, nama pemain, nomor punggung, menit kejadian, dan keterangan. Data tersimpan pada data pertandingan di penyimpanan lokal dan workspace Supabase.

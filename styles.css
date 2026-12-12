@@ -117,3 +117,12 @@ table{width:100%;min-width:600px}
 .team-logo-empty{font-size:10px;color:#718078;text-align:center;padding:6px}
 .team-table-logo{width:38px;height:38px;object-fit:contain;border:1px solid #e4eae5;border-radius:9px;background:#fff;padding:3px;display:block}
 .team-table-logo-placeholder{width:38px;height:38px;border:1px dashed #d5ddd7;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#9aa69e}
+
+/* Match event statistics */
+.match-statistics-editor{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.match-statistics-editor .panel-head{margin-bottom:12px}
+.match-statistics-editor .form-grid{margin-bottom:14px}
+.match-statistics-editor .form-grid label{display:block;font-size:10px;font-weight:700}
+.match-statistics-editor .form-grid input,.match-statistics-editor .form-grid select{display:block;width:100%;margin-top:5px}
+.match-statistics-editor .table-wrap{margin-top:12px}
+.match-statistics-editor table{min-width:650px}
