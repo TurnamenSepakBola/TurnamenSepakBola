@@ -108,3 +108,12 @@ table{width:100%;min-width:600px}
 .schedule-ref-select select{min-width:118px;width:100%;padding:6px 7px;font-size:11px}
 .match-referees{margin-top:5px;color:var(--muted,#68776f);font-size:10px;line-height:1.5}
 @media(max-width:650px){.schedule-ref-cell{min-width:180px}.schedule-ref-select span{width:58px;flex-basis:58px}}
+
+/* Team logo upload and roster identity */
+.team-logo-field{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.team-logo-field input[type=file]{width:100%;max-width:100%;margin-top:4px}
+.team-logo-preview-wrap{width:88px;height:88px;border:1px dashed #cbd5ce;border-radius:12px;background:#f7faf8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.team-logo-preview{width:100%;height:100%;object-fit:contain;padding:6px}
+.team-logo-empty{font-size:10px;color:#718078;text-align:center;padding:6px}
+.team-table-logo{width:38px;height:38px;object-fit:contain;border:1px solid #e4eae5;border-radius:9px;background:#fff;padding:3px;display:block}
+.team-table-logo-placeholder{width:38px;height:38px;border:1px dashed #d5ddd7;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#9aa69e}
