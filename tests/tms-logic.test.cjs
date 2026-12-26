@@ -38,4 +38,27 @@ if (final.home_team_id !== 'C' || final.status !== 'scheduled' || final.home_sco
 semiA.status = 'scheduled';
 ctx.propagateBracketWinner(bracket, semiA, 'C');
 if (final.home_team_id !== null || final.status !== 'pending') throw new Error('Unfinished semifinal must clear downstream participant');
-console.log('TMS logic tests passed: atomic scheduling and bracket invalidation.');
+
+const restEvent = {date:'2026-12-12', end_date:'2026-12-12', field_count:2, start_time:'08:00', day_end_time:'12:00', match_minutes:30, break_minutes:0, matches:[]};
+const roundFixtures = [
+  {id:'r1',home_team_id:'a',away_team_id:'b',round_index:0},
+  {id:'r2',home_team_id:'c',away_team_id:'d',round_index:0},
+  {id:'r3',home_team_id:'a',away_team_id:'c',round_index:1},
+  {id:'r4',home_team_id:'b',away_team_id:'d',round_index:1}
+];
+if (ctx.scheduleFixtures(restEvent, roundFixtures) !== true) throw new Error('Expected round-based schedule with rest');
+const slot = m => Number(m.time.slice(0,2))*60 + Number(m.time.slice(3,5));
+for (const teamId of ['a','b','c','d']) {
+  const appearances = roundFixtures.filter(m=>m.home_team_id===teamId||m.away_team_id===teamId).map(slot).sort((a,b)=>a-b);
+  if (appearances.length>1 && appearances[1]-appearances[0] < 60) throw new Error(`Team ${teamId} was scheduled without a rest slot`);
+}
+
+const multiDay = {date:'2026-12-12', field_count:1, start_time:'08:00', day_end_time:'09:00', match_minutes:30, break_minutes:0, matches:[]};
+const acrossDays = [
+  {id:'d1',home_team_id:'a',away_team_id:'b',round_index:0},
+  {id:'d2',home_team_id:'a',away_team_id:'c',round_index:1}
+];
+if (ctx.scheduleFixtures(multiDay, acrossDays) !== true) throw new Error('Schedule without end_date should be allowed to continue on later days');
+if (acrossDays[1].date <= acrossDays[0].date) throw new Error('Expected second fixture on a later date when no slots remain');
+
+console.log('TMS logic tests passed: atomic scheduling, rest slots, multi-day scheduling and bracket invalidation.');
