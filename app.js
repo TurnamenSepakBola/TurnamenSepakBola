@@ -549,9 +549,22 @@ function generateSchedule(){
   replacement.filter(m=>m.bracket_round===0&&m.status==="bye").forEach(m=>propagateBracketWinner(e,m));
   save();render();toast(`Bracket ${teams.length} tim dibuat, termasuk jalur bye dan babak lanjutan otomatis.`);return;
  }else{
-  const groups=[...new Set(teams.map(t=>t.group_name).filter(Boolean))];if(!groups.length){toast("Undi tim ke grup terlebih dahulu.");return;}
-  const roundsByGroup=groups.map(g=>({g,rounds:roundRobinRounds(teams.filter(t=>t.group_name===g))}));
-  const maxRounds=Math.max(...roundsByGroup.map(x=>x.rounds.length));for(let r=0;r<maxRounds;r++)roundsByGroup.forEach(x=>(x.rounds[r]||[]).forEach(m=>fixtures.push({...m,stage:"Penyisihan",group_name:x.g,round_index:r})));
+  const groups=[...new Set(teams.map(t=>String(t.group_name||"").trim()).filter(Boolean))]
+   .sort((a,b)=>a.localeCompare(b,"id",{numeric:true,sensitivity:"base"}));
+  if(!groups.length){toast("Undi tim ke grup terlebih dahulu.");return;}
+  // Rotasi per putaran: A putaran 1, B putaran 1, C putaran 1, lalu kembali ke A.
+  const roundsByGroup=groups.map(g=>({g,rounds:roundRobinRounds(teams.filter(t=>String(t.group_name||"").trim()===g))}));
+  const maxRounds=Math.max(...roundsByGroup.map(x=>x.rounds.length));
+  for(let r=0;r<maxRounds;r++){
+   const maxMatchesInRound=Math.max(0,...roundsByGroup.map(x=>(x.rounds[r]||[]).length));
+   // Rotasi per pertandingan: A-1, B-1, C-1, A-2, B-2, C-2.
+   for(let matchIndex=0;matchIndex<maxMatchesInRound;matchIndex++){
+    for(const group of roundsByGroup){
+     const m=(group.rounds[r]||[])[matchIndex];
+     if(m)fixtures.push({...m,stage:"Penyisihan",group_name:group.g,round_index:r});
+    }
+   }
+  }
  }
  if(!fixtures.length){toast("Belum cukup tim untuk membuat jadwal.");return;}
  const generated=fixtures.map(f=>({id:uid(),category_id:catId,home_team_id:f.home.id,away_team_id:f.away.id,date:null,time:null,field:"",stage:f.stage,group_name:f.group_name,status:"scheduled",home_score:null,away_score:null,round_index:f.round_index}));
@@ -559,51 +572,35 @@ function generateSchedule(){
  e.matches=e.matches.filter(m=>m.category_id!==catId).concat(generated);save();render();toast(`${generated.length} pertandingan berhasil dijadwalkan tanpa benturan tim dalam slot yang sama.`);
 }
 function scheduleFixtures(e,matches){
- // Build the complete timetable in memory first; never partially alter fixtures.
- const fields=Math.max(1,Math.floor(Number(e.field_count)||1));
- const duration=Math.max(5,Math.floor(Number(e.match_minutes)||30));
- const gap=Math.max(0,Math.floor(Number(e.break_minutes)||0));
+ const fields=Math.max(1,Number(e.field_count)||1),duration=Math.max(5,Number(e.match_minutes)||30),gap=Math.max(0,Number(e.break_minutes)||0);
  const startText=e.start_time||"07:30",endText=e.day_end_time||"18:00";
- const parseTime=value=>{const m=/^(\d{2}):(\d{2})$/.exec(String(value));if(!m)return null;const h=Number(m[1]),min=Number(m[2]);return h<=23&&min<=59?h*60+min:null;};
- const start=parseTime(startText),end=parseTime(endText);
- if(start===null||end===null||end<=start){toast("Jam mulai atau batas akhir harian tidak valid.");return false;}
+ const start=Number(startText.slice(0,2))*60+Number(startText.slice(3,5)),end=Number(endText.slice(0,2))*60+Number(endText.slice(3,5));
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){toast("Batas akhir harian harus setelah jam mulai.");return false;}
  const slotCount=Math.floor((end-start-duration)/(duration+gap))+1;
  if(slotCount<1){toast("Durasi pertandingan tidak muat dalam rentang jam operasional harian.");return false;}
- const today=new Date();
- const baseText=e.date||[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
- const base=new Date(baseText+"T00:00:00");
- if(Number.isNaN(base.getTime())){toast("Tanggal mulai turnamen tidak valid.");return false;}
- const endDate=e.end_date||"";
- if(endDate&&endDate<baseText){toast("Tanggal selesai turnamen tidak boleh sebelum tanggal mulai.");return false;}
- const ordered=matches.map((m,i)=>({m,i})).sort((a,b)=>(a.m.round_index??0)-(b.m.round_index??0)||a.i-b.i);
- const buckets=new Map(),lastTeamSlot=new Map(),planned=[];
- for(const {m} of ordered){
-  if(!m.home_team_id||!m.away_team_id||m.home_team_id===m.away_team_id)return false;
+ const base=e.date?new Date(e.date+"T00:00:00"):new Date(),dailySlots=slotCount,dayBuckets=[],planned=[];
+ const ordered=[...matches].sort((a,b)=>(a.round_index??0)-(b.round_index??0));
+ for(const m of ordered){
   let placed=false;
-  for(let day=0;!placed&&day<=366;day++){
+  for(let day=0;!placed;day++){
    const candidate=new Date(base);candidate.setDate(candidate.getDate()+day);
-   const ymd=[candidate.getFullYear(),String(candidate.getMonth()+1).padStart(2,"0"),String(candidate.getDate()).padStart(2,"0")].join("-");
-   if(endDate&&ymd>endDate)return false;
-   for(let slot=0;slot<slotCount;slot++){
-    const absoluteSlot=day*slotCount+slot;
-    const homeLast=lastTeamSlot.get(m.home_team_id),awayLast=lastTeamSlot.get(m.away_team_id);
-    // Keep at least one full slot free between appearances by the same team.
-    if((homeLast!==undefined&&absoluteSlot-homeLast<2)||(awayLast!==undefined&&absoluteSlot-awayLast<2))continue;
-    const key=day+":"+slot;
-    if(!buckets.has(key))buckets.set(key,{teams:new Set(),fields:[]});
-    const bucket=buckets.get(key);
-    if(bucket.fields.length>=fields||bucket.teams.has(m.home_team_id)||bucket.teams.has(m.away_team_id))continue;
-    bucket.teams.add(m.home_team_id);bucket.teams.add(m.away_team_id);
-    const fieldIndex=bucket.fields.length;bucket.fields.push(m.id);
-    lastTeamSlot.set(m.home_team_id,absoluteSlot);lastTeamSlot.set(m.away_team_id,absoluteSlot);
-    const mins=start+slot*(duration+gap);
-    planned.push({id:m.id,date:ymd,time:String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"),field:"Lapangan "+String.fromCharCode(65+fieldIndex)});
-    placed=true;break;
+   const ymd=candidate.getFullYear()+"-"+String(candidate.getMonth()+1).padStart(2,"0")+"-"+String(candidate.getDate()).padStart(2,"0");
+   if(e.end_date&&ymd>e.end_date)return false;
+   if(day>366)return false;
+   if(!dayBuckets[day])dayBuckets[day]=Array.from({length:dailySlots},()=>({teams:new Set(),count:0}));
+   for(let slot=0;slot<dailySlots;slot++){
+    const bucket=dayBuckets[day][slot];
+    if(bucket.count<fields&&!bucket.teams.has(m.home_team_id)&&!bucket.teams.has(m.away_team_id)){
+     bucket.teams.add(m.home_team_id);bucket.teams.add(m.away_team_id);bucket.count++;
+     const d=new Date(candidate),mins=start+slot*(duration+gap);
+     planned.push({...m,date:ymd,time:String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"),field:"Lapangan "+String.fromCharCode(64+bucket.count)});
+     placed=true;break;
+    }
    }
   }
-  if(!placed)return false;
  }
- const plannedById=new Map(planned.map(x=>[x.id,x]));
+ // Commit only after every fixture has a valid slot.
+ const plannedById=new Map(planned.map(m=>[m.id,m]));
  matches.forEach(m=>Object.assign(m,plannedById.get(m.id)));
  return true;
 }
